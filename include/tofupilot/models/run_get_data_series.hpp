@@ -19,17 +19,17 @@
 namespace tofupilot {
 
 struct RunGetDataSeries {
-    /// Array of numeric data points for this series.
+    /// Array of numeric data points for this axis.
     std::vector<double> data;
-    /// Unit for this data series.
+    /// Units of this axis.
     std::optional<std::string> units;
-    /// Name of this data series.
+    /// Name of this axis.
     NullableField<std::string> name;
-    /// Description of this data series.
+    /// Description of this axis.
     NullableField<std::string> description;
-    /// Validators for this data series.
+    /// Validators for this axis.
     NullableField<std::vector<RunGetDataSeriesValidators>> validators;
-    /// Aggregations computed over this data series.
+    /// Aggregations computed over this axis.
     NullableField<std::vector<RunGetDataSeriesAggregations>> aggregations;
 };
 
@@ -110,21 +110,21 @@ inline void from_json(const nlohmann::json& j, RunGetDataSeries& v) {
 class RunGetDataSeriesBuilder {
 public:
     /// Set the `data` field.
-    /// Array of numeric data points for this series.
+    /// Array of numeric data points for this axis.
     RunGetDataSeriesBuilder& data(std::vector<double> value) {
         data_ = std::move(value);
         return *this;
     }
 
     /// Set the `units` field.
-    /// Unit for this data series.
+    /// Units of this axis.
     RunGetDataSeriesBuilder& units(std::string value) {
         units_ = std::move(value);
         return *this;
     }
 
     /// Set the `name` field.
-    /// Name of this data series.
+    /// Name of this axis.
     RunGetDataSeriesBuilder& name(std::string value) {
         name_ = NullableField<std::string>::value(std::move(value));
         return *this;
@@ -137,7 +137,7 @@ public:
     }
 
     /// Set the `description` field.
-    /// Description of this data series.
+    /// Description of this axis.
     RunGetDataSeriesBuilder& description(std::string value) {
         description_ = NullableField<std::string>::value(std::move(value));
         return *this;
@@ -150,7 +150,7 @@ public:
     }
 
     /// Set the `validators` field.
-    /// Validators for this data series.
+    /// Validators for this axis.
     RunGetDataSeriesBuilder& validators(std::vector<RunGetDataSeriesValidators> value) {
         validators_ = NullableField<std::vector<RunGetDataSeriesValidators>>::value(std::move(value));
         return *this;
@@ -163,7 +163,7 @@ public:
     }
 
     /// Set the `aggregations` field.
-    /// Aggregations computed over this data series.
+    /// Aggregations computed over this axis.
     RunGetDataSeriesBuilder& aggregations(std::vector<RunGetDataSeriesAggregations> value) {
         aggregations_ = NullableField<std::vector<RunGetDataSeriesAggregations>>::value(std::move(value));
         return *this;

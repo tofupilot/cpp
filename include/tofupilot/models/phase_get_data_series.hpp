@@ -19,11 +19,17 @@
 namespace tofupilot {
 
 struct PhaseGetDataSeries {
+    /// Array of numeric data points for this axis.
     std::vector<double> data;
+    /// Units of this axis.
     std::optional<std::string> units;
+    /// Name of this axis.
     NullableField<std::string> name;
+    /// Description of this axis.
     NullableField<std::string> description;
+    /// Validators for this axis.
     NullableField<std::vector<PhaseGetDataSeriesValidators>> validators;
+    /// Aggregations computed over this axis.
     NullableField<std::vector<PhaseGetDataSeriesAggregations>> aggregations;
 };
 
@@ -104,18 +110,21 @@ inline void from_json(const nlohmann::json& j, PhaseGetDataSeries& v) {
 class PhaseGetDataSeriesBuilder {
 public:
     /// Set the `data` field.
+    /// Array of numeric data points for this axis.
     PhaseGetDataSeriesBuilder& data(std::vector<double> value) {
         data_ = std::move(value);
         return *this;
     }
 
     /// Set the `units` field.
+    /// Units of this axis.
     PhaseGetDataSeriesBuilder& units(std::string value) {
         units_ = std::move(value);
         return *this;
     }
 
     /// Set the `name` field.
+    /// Name of this axis.
     PhaseGetDataSeriesBuilder& name(std::string value) {
         name_ = NullableField<std::string>::value(std::move(value));
         return *this;
@@ -128,6 +137,7 @@ public:
     }
 
     /// Set the `description` field.
+    /// Description of this axis.
     PhaseGetDataSeriesBuilder& description(std::string value) {
         description_ = NullableField<std::string>::value(std::move(value));
         return *this;
@@ -140,6 +150,7 @@ public:
     }
 
     /// Set the `validators` field.
+    /// Validators for this axis.
     PhaseGetDataSeriesBuilder& validators(std::vector<PhaseGetDataSeriesValidators> value) {
         validators_ = NullableField<std::vector<PhaseGetDataSeriesValidators>>::value(std::move(value));
         return *this;
@@ -152,6 +163,7 @@ public:
     }
 
     /// Set the `aggregations` field.
+    /// Aggregations computed over this axis.
     PhaseGetDataSeriesBuilder& aggregations(std::vector<PhaseGetDataSeriesAggregations> value) {
         aggregations_ = NullableField<std::vector<PhaseGetDataSeriesAggregations>>::value(std::move(value));
         return *this;

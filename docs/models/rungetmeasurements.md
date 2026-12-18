@@ -12,4 +12,6 @@
 | `validators` | `std::optional<std::vector<RunGetValidators>>` | :heavy_minus_sign: | Structured validation rules with outcome and expected values. |
 | `aggregations` | `NullableField<std::vector<RunGetAggregations>>` | :heavy_minus_sign: | Aggregations computed over this measurement. |
 | `measured_value` | `std::optional<nlohmann::json>` | :heavy_minus_sign: | The actual measured value. |
-| `data_series` | `std::optional<std::vector<RunGetDataSeries>>` | :heavy_minus_sign: | Multi-dimensional measurement data series. |
+| `x_axis` | `NullableField<RunGetXAxis>` | :heavy_minus_sign: | X axis of a multi-dimensional measurement. Null when it was created without one: its points are then read by index. Absent on other measurements. |
+| `y_axis` | `std::optional<std::vector<RunGetYAxis>>` | :heavy_minus_sign: | Y axis series of a multi-dimensional measurement, in the order they were sent. Absent on other measurements. |
+| `data_series` | `std::optional<std::vector<RunGetDataSeries>>` | :heavy_minus_sign: | Use x_axis and y_axis instead. The same series as one list: the X axis first when there is one, then the Y series. |

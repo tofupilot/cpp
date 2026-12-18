@@ -19,11 +19,17 @@
 namespace tofupilot {
 
 struct MeasurementGetDataSeries {
+    /// Array of numeric data points for this axis.
     std::vector<double> data;
+    /// Units of this axis.
     std::optional<std::string> units;
+    /// Name of this axis.
     NullableField<std::string> name;
+    /// Description of this axis.
     NullableField<std::string> description;
+    /// Validators for this axis.
     NullableField<std::vector<MeasurementGetDataSeriesValidators>> validators;
+    /// Aggregations computed over this axis.
     NullableField<std::vector<MeasurementGetDataSeriesAggregations>> aggregations;
 };
 
@@ -104,18 +110,21 @@ inline void from_json(const nlohmann::json& j, MeasurementGetDataSeries& v) {
 class MeasurementGetDataSeriesBuilder {
 public:
     /// Set the `data` field.
+    /// Array of numeric data points for this axis.
     MeasurementGetDataSeriesBuilder& data(std::vector<double> value) {
         data_ = std::move(value);
         return *this;
     }
 
     /// Set the `units` field.
+    /// Units of this axis.
     MeasurementGetDataSeriesBuilder& units(std::string value) {
         units_ = std::move(value);
         return *this;
     }
 
     /// Set the `name` field.
+    /// Name of this axis.
     MeasurementGetDataSeriesBuilder& name(std::string value) {
         name_ = NullableField<std::string>::value(std::move(value));
         return *this;
@@ -128,6 +137,7 @@ public:
     }
 
     /// Set the `description` field.
+    /// Description of this axis.
     MeasurementGetDataSeriesBuilder& description(std::string value) {
         description_ = NullableField<std::string>::value(std::move(value));
         return *this;
@@ -140,6 +150,7 @@ public:
     }
 
     /// Set the `validators` field.
+    /// Validators for this axis.
     MeasurementGetDataSeriesBuilder& validators(std::vector<MeasurementGetDataSeriesValidators> value) {
         validators_ = NullableField<std::vector<MeasurementGetDataSeriesValidators>>::value(std::move(value));
         return *this;
@@ -152,6 +163,7 @@ public:
     }
 
     /// Set the `aggregations` field.
+    /// Aggregations computed over this axis.
     MeasurementGetDataSeriesBuilder& aggregations(std::vector<MeasurementGetDataSeriesAggregations> value) {
         aggregations_ = NullableField<std::vector<MeasurementGetDataSeriesAggregations>>::value(std::move(value));
         return *this;

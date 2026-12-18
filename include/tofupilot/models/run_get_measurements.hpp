@@ -17,6 +17,8 @@
 #include "tofupilot/models/run_get_aggregations.hpp"
 #include "tofupilot/models/run_get_data_series.hpp"
 #include "tofupilot/models/run_get_validators.hpp"
+#include "tofupilot/models/run_get_x_axis.hpp"
+#include "tofupilot/models/run_get_y_axis.hpp"
 
 namespace tofupilot {
 
@@ -35,7 +37,11 @@ struct RunGetMeasurements {
     NullableField<std::vector<RunGetAggregations>> aggregations;
     /// The actual measured value.
     std::optional<nlohmann::json> measured_value;
-    /// Multi-dimensional measurement data series.
+    /// X axis of a multi-dimensional measurement. Null when it was created without one: its points are then read by index. Absent on other measurements.
+    NullableField<RunGetXAxis> x_axis;
+    /// Y axis series of a multi-dimensional measurement, in the order they were sent. Absent on other measurements.
+    std::optional<std::vector<RunGetYAxis>> y_axis;
+    /// Use x_axis and y_axis instead. The same series as one list: the X axis first when there is one, then the Y series.
     std::optional<std::vector<RunGetDataSeries>> data_series;
 };
 
@@ -63,6 +69,16 @@ inline void to_json(nlohmann::json& j, const RunGetMeasurements& v) {
     }
     if (v.measured_value.has_value()) {
         j["measured_value"] = v.measured_value.value();
+    }
+    if (!v.x_axis.is_absent()) {
+        if (v.x_axis.is_null()) {
+            j["x_axis"] = nullptr;
+        } else {
+            j["x_axis"] = v.x_axis.get();
+        }
+    }
+    if (v.y_axis.has_value()) {
+        j["y_axis"] = v.y_axis.value();
     }
     if (v.data_series.has_value()) {
         j["data_series"] = v.data_series.value();
@@ -104,6 +120,16 @@ inline void from_json(const nlohmann::json& j, RunGetMeasurements& v) {
     }
     if (j.contains("measured_value") && !j["measured_value"].is_null()) {
         v.measured_value = j["measured_value"].get<nlohmann::json>();
+    }
+    if (j.contains("x_axis")) {
+        if (j["x_axis"].is_null()) {
+            v.x_axis = NullableField<RunGetXAxis>::make_null();
+        } else {
+            v.x_axis = NullableField<RunGetXAxis>::value(j["x_axis"].get<RunGetXAxis>());
+        }
+    }
+    if (j.contains("y_axis") && !j["y_axis"].is_null()) {
+        v.y_axis = j["y_axis"].get<std::vector<RunGetYAxis>>();
     }
     if (j.contains("data_series") && !j["data_series"].is_null()) {
         v.data_series = j["data_series"].get<std::vector<RunGetDataSeries>>();
@@ -174,8 +200,28 @@ public:
         return *this;
     }
 
+    /// Set the `x_axis` field.
+    /// X axis of a multi-dimensional measurement. Null when it was created without one: its points are then read by index. Absent on other measurements.
+    RunGetMeasurementsBuilder& x_axis(RunGetXAxis value) {
+        x_axis_ = NullableField<RunGetXAxis>::value(std::move(value));
+        return *this;
+    }
+
+    /// Explicitly set `x_axis` to null.
+    RunGetMeasurementsBuilder& x_axis_null() {
+        x_axis_ = NullableField<RunGetXAxis>::make_null();
+        return *this;
+    }
+
+    /// Set the `y_axis` field.
+    /// Y axis series of a multi-dimensional measurement, in the order they were sent. Absent on other measurements.
+    RunGetMeasurementsBuilder& y_axis(std::vector<RunGetYAxis> value) {
+        y_axis_ = std::move(value);
+        return *this;
+    }
+
     /// Set the `data_series` field.
-    /// Multi-dimensional measurement data series.
+    /// Use x_axis and y_axis instead. The same series as one list: the X axis first when there is one, then the Y series.
     RunGetMeasurementsBuilder& data_series(std::vector<RunGetDataSeries> value) {
         data_series_ = std::move(value);
         return *this;
@@ -200,6 +246,8 @@ public:
         result.validators = validators_;
         result.aggregations = aggregations_;
         result.measured_value = measured_value_;
+        result.x_axis = x_axis_;
+        result.y_axis = y_axis_;
         result.data_series = data_series_;
         return result;
     }
@@ -223,6 +271,8 @@ public:
         result.validators = std::move(validators_);
         result.aggregations = std::move(aggregations_);
         result.measured_value = std::move(measured_value_);
+        result.x_axis = std::move(x_axis_);
+        result.y_axis = std::move(y_axis_);
         result.data_series = std::move(data_series_);
         return result;
     }
@@ -235,6 +285,8 @@ private:
     std::optional<std::vector<RunGetValidators>> validators_;
     NullableField<std::vector<RunGetAggregations>> aggregations_;
     std::optional<nlohmann::json> measured_value_;
+    NullableField<RunGetXAxis> x_axis_;
+    std::optional<std::vector<RunGetYAxis>> y_axis_;
     std::optional<std::vector<RunGetDataSeries>> data_series_;
 };
 

@@ -19,6 +19,8 @@
 #include "tofupilot/models/measurement_get_procedure.hpp"
 #include "tofupilot/models/measurement_get_run.hpp"
 #include "tofupilot/models/measurement_get_validators.hpp"
+#include "tofupilot/models/measurement_get_x_axis.hpp"
+#include "tofupilot/models/measurement_get_y_axis.hpp"
 #include "tofupilot/models/outcome.hpp"
 
 namespace tofupilot {
@@ -32,6 +34,11 @@ struct MeasurementGetResponse {
     std::optional<std::vector<MeasurementGetValidators>> validators;
     NullableField<std::vector<MeasurementGetAggregations>> aggregations;
     std::optional<nlohmann::json> measured_value;
+    /// X axis of a multi-dimensional measurement. Null when it was created without one: its points are then read by index. Absent on other measurements.
+    NullableField<MeasurementGetXAxis> x_axis;
+    /// Y axis series of a multi-dimensional measurement, in the order they were sent. Absent on other measurements.
+    std::optional<std::vector<MeasurementGetYAxis>> y_axis;
+    /// Use x_axis and y_axis instead. The same series as one list: the X axis first when there is one, then the Y series.
     std::optional<std::vector<MeasurementGetDataSeries>> data_series;
     NullableField<std::string> docstring;
     MeasurementGetPhase phase;
@@ -63,6 +70,16 @@ inline void to_json(nlohmann::json& j, const MeasurementGetResponse& v) {
     }
     if (v.measured_value.has_value()) {
         j["measured_value"] = v.measured_value.value();
+    }
+    if (!v.x_axis.is_absent()) {
+        if (v.x_axis.is_null()) {
+            j["x_axis"] = nullptr;
+        } else {
+            j["x_axis"] = v.x_axis.get();
+        }
+    }
+    if (v.y_axis.has_value()) {
+        j["y_axis"] = v.y_axis.value();
     }
     if (v.data_series.has_value()) {
         j["data_series"] = v.data_series.value();
@@ -114,6 +131,16 @@ inline void from_json(const nlohmann::json& j, MeasurementGetResponse& v) {
     }
     if (j.contains("measured_value") && !j["measured_value"].is_null()) {
         v.measured_value = j["measured_value"].get<nlohmann::json>();
+    }
+    if (j.contains("x_axis")) {
+        if (j["x_axis"].is_null()) {
+            v.x_axis = NullableField<MeasurementGetXAxis>::make_null();
+        } else {
+            v.x_axis = NullableField<MeasurementGetXAxis>::value(j["x_axis"].get<MeasurementGetXAxis>());
+        }
+    }
+    if (j.contains("y_axis") && !j["y_axis"].is_null()) {
+        v.y_axis = j["y_axis"].get<std::vector<MeasurementGetYAxis>>();
     }
     if (j.contains("data_series") && !j["data_series"].is_null()) {
         v.data_series = j["data_series"].get<std::vector<MeasurementGetDataSeries>>();

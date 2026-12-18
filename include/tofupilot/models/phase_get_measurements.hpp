@@ -17,6 +17,8 @@
 #include "tofupilot/models/phase_get_aggregations.hpp"
 #include "tofupilot/models/phase_get_data_series.hpp"
 #include "tofupilot/models/phase_get_validators.hpp"
+#include "tofupilot/models/phase_get_x_axis.hpp"
+#include "tofupilot/models/phase_get_y_axis.hpp"
 
 namespace tofupilot {
 
@@ -28,6 +30,11 @@ struct PhaseGetMeasurements {
     std::optional<std::vector<PhaseGetValidators>> validators;
     NullableField<std::vector<PhaseGetAggregations>> aggregations;
     std::optional<nlohmann::json> measured_value;
+    /// X axis of a multi-dimensional measurement. Null when it was created without one: its points are then read by index. Absent on other measurements.
+    NullableField<PhaseGetXAxis> x_axis;
+    /// Y axis series of a multi-dimensional measurement, in the order they were sent. Absent on other measurements.
+    std::optional<std::vector<PhaseGetYAxis>> y_axis;
+    /// Use x_axis and y_axis instead. The same series as one list: the X axis first when there is one, then the Y series.
     std::optional<std::vector<PhaseGetDataSeries>> data_series;
     NullableField<std::string> docstring;
 };
@@ -56,6 +63,16 @@ inline void to_json(nlohmann::json& j, const PhaseGetMeasurements& v) {
     }
     if (v.measured_value.has_value()) {
         j["measured_value"] = v.measured_value.value();
+    }
+    if (!v.x_axis.is_absent()) {
+        if (v.x_axis.is_null()) {
+            j["x_axis"] = nullptr;
+        } else {
+            j["x_axis"] = v.x_axis.get();
+        }
+    }
+    if (v.y_axis.has_value()) {
+        j["y_axis"] = v.y_axis.value();
     }
     if (v.data_series.has_value()) {
         j["data_series"] = v.data_series.value();
@@ -104,6 +121,16 @@ inline void from_json(const nlohmann::json& j, PhaseGetMeasurements& v) {
     }
     if (j.contains("measured_value") && !j["measured_value"].is_null()) {
         v.measured_value = j["measured_value"].get<nlohmann::json>();
+    }
+    if (j.contains("x_axis")) {
+        if (j["x_axis"].is_null()) {
+            v.x_axis = NullableField<PhaseGetXAxis>::make_null();
+        } else {
+            v.x_axis = NullableField<PhaseGetXAxis>::value(j["x_axis"].get<PhaseGetXAxis>());
+        }
+    }
+    if (j.contains("y_axis") && !j["y_axis"].is_null()) {
+        v.y_axis = j["y_axis"].get<std::vector<PhaseGetYAxis>>();
     }
     if (j.contains("data_series") && !j["data_series"].is_null()) {
         v.data_series = j["data_series"].get<std::vector<PhaseGetDataSeries>>();
@@ -174,7 +201,28 @@ public:
         return *this;
     }
 
+    /// Set the `x_axis` field.
+    /// X axis of a multi-dimensional measurement. Null when it was created without one: its points are then read by index. Absent on other measurements.
+    PhaseGetMeasurementsBuilder& x_axis(PhaseGetXAxis value) {
+        x_axis_ = NullableField<PhaseGetXAxis>::value(std::move(value));
+        return *this;
+    }
+
+    /// Explicitly set `x_axis` to null.
+    PhaseGetMeasurementsBuilder& x_axis_null() {
+        x_axis_ = NullableField<PhaseGetXAxis>::make_null();
+        return *this;
+    }
+
+    /// Set the `y_axis` field.
+    /// Y axis series of a multi-dimensional measurement, in the order they were sent. Absent on other measurements.
+    PhaseGetMeasurementsBuilder& y_axis(std::vector<PhaseGetYAxis> value) {
+        y_axis_ = std::move(value);
+        return *this;
+    }
+
     /// Set the `data_series` field.
+    /// Use x_axis and y_axis instead. The same series as one list: the X axis first when there is one, then the Y series.
     PhaseGetMeasurementsBuilder& data_series(std::vector<PhaseGetDataSeries> value) {
         data_series_ = std::move(value);
         return *this;
@@ -211,6 +259,8 @@ public:
         result.validators = validators_;
         result.aggregations = aggregations_;
         result.measured_value = measured_value_;
+        result.x_axis = x_axis_;
+        result.y_axis = y_axis_;
         result.data_series = data_series_;
         result.docstring = docstring_;
         return result;
@@ -235,6 +285,8 @@ public:
         result.validators = std::move(validators_);
         result.aggregations = std::move(aggregations_);
         result.measured_value = std::move(measured_value_);
+        result.x_axis = std::move(x_axis_);
+        result.y_axis = std::move(y_axis_);
         result.data_series = std::move(data_series_);
         result.docstring = std::move(docstring_);
         return result;
@@ -248,6 +300,8 @@ private:
     std::optional<std::vector<PhaseGetValidators>> validators_;
     NullableField<std::vector<PhaseGetAggregations>> aggregations_;
     std::optional<nlohmann::json> measured_value_;
+    NullableField<PhaseGetXAxis> x_axis_;
+    std::optional<std::vector<PhaseGetYAxis>> y_axis_;
     std::optional<std::vector<PhaseGetDataSeries>> data_series_;
     NullableField<std::string> docstring_;
 };
